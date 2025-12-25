@@ -34,6 +34,12 @@ body {
     display: grid;
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 24px;
+    align-items: flex-start; /* prevent right panel from stretching with taller left panel */
+}
+
+/* keep 3D panel at its natural height (so 3D parent doesn't grow with left panel) */
+.panel-3d {
+    align-self: flex-start;
 }
 
 .panel {
