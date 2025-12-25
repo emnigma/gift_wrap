@@ -44,6 +44,7 @@ function setupApp(root: HTMLDivElement) {
             <label for="input-z">Depth (cm)</label>
             <input id="input-z" type="number" min="0" step="0.1" required />
           </div>
+          <button type="button" id="optimize-btn" class="optimize-btn">Optimize placement</button>
         </form>
 
         <section class="panel panel-results">
@@ -105,6 +106,7 @@ function setupApp(root: HTMLDivElement) {
 
     const autoMarginCheckbox = root.querySelector<HTMLInputElement>('#auto-margin')!
     const bowMarginField = root.querySelector<HTMLInputElement>('#input-ribbon-margin')!
+    const optimizeBtn = root.querySelector<HTMLButtonElement>('#optimize-btn')!
 
     // Initialize 3D scene
     const scene3d = new Scene3D(sceneContainer)
@@ -226,6 +228,26 @@ function setupApp(root: HTMLDivElement) {
     for (const el of [inputX, inputY, inputZ]) {
         el.addEventListener('input', update)
     }
+
+    // Optimize placement button
+    optimizeBtn.addEventListener('click', () => {
+        const tempWidth = parseNumber(inputX.value) ?? null;
+        const tempHeight = parseNumber(inputY.value) ?? null
+        const tempDepth = parseNumber(inputZ.value) ?? null
+
+        if (tempWidth == null || tempHeight == null || tempDepth == null) {
+            return
+        }
+
+        let minValue = Math.min(tempWidth, tempDepth, tempHeight)
+        let maxValue = Math.max(tempWidth, tempDepth, tempHeight)
+        let middleValue = tempWidth + tempDepth + tempHeight - minValue - maxValue
+
+        inputX.value = middleValue.toString()
+        inputY.value = minValue.toString()
+        inputZ.value = maxValue.toString()
+        update()
+    })
 
     // Initial update to set auto-calculated values
     update()
