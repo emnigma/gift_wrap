@@ -197,7 +197,7 @@ function setupApp(root: HTMLDivElement) {
         }
 
         // Compute hanging overlap in cm (example: factor * average dimension)
-        const hangCm = (overlapFactor * 2 - 1) * height
+        const hangCm = (overlapFactor - 0.5) * height
         overlapValueLabel.textContent = `${formatNumber(hangCm)} cm`
 
         const {sideY, sideX} = sides3(width, height, depth, overlapFactor)
