@@ -189,7 +189,7 @@ function setupApp(root: HTMLDivElement) {
         let bowMargin: number
         if (autoMarginCheckbox.checked) {
             // Auto: use default 1/3 of dimension sum
-            bowMargin = (width + height + depth) / 3
+            bowMargin = (width + height + depth) / 3 * 2
             bowMarginField.value = formatNumber(bowMargin)
         } else {
             const parsed = parseNumber(bowMarginField.value)
