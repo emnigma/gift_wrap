@@ -140,24 +140,21 @@ input[type='number']:focus {
   font-size: 1rem;
 }
 
-.preview-placeholder {
+.scene-container {
   border-radius: 14px;
-  min-height: 220px;
-  border: 1px dashed #d1d5db;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: repeating-linear-gradient(
-      135deg,
-      #f9fafb,
-      #f9fafb 10px,
-      #f3f4f6 10px,
-      #f3f4f6 20px
-    );
-  color: #9ca3af;
-  font-size: 0.9rem;
-  text-align: center;
-  padding: 12px;
+  min-height: 320px;
+  overflow: hidden;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+}
+
+.scene-container canvas {
+  display: block;
+  cursor: grab;
+}
+
+.scene-container canvas:active {
+  cursor: grabbing;
 }
 
 @media (max-width: 840px) {
