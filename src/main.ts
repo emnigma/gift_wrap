@@ -6,14 +6,14 @@ type BoxInput = {
   c: number // height
 }
 
-function sides3(a: number, b: number, c: number): { sideShort: number; sideLong: number } {
-  const sideShort = 1.5 * a + c
-  const sideLong = 2 * a + (b * 9) / 4
+function sides3(x: number, y: number, z: number): { sideShort: number; sideLong: number } {
+  const sideShort = 1.5 * x + z
+  const sideLong = 2 * x + (y * 9) / 4
   return { sideShort, sideLong }
 }
 
-function ribbon(a: number, b: number, c: number): number {
-  const pack = 6 * a + 4 * b + 2 * c
+function ribbon(x: number, y: number, z: number): number {
+  const pack = 6 * x + 4 * y + 2 * z
   return pack + pack / 2
 }
 
@@ -34,16 +34,16 @@ function setupApp(root: HTMLDivElement) {
         <p class="subtitle">Using custom wrap & ribbon formulas.</p>
         <form class="form" id="wrap-form">
           <div class="field">
-            <label for="input-a">Length a (cm)</label>
-            <input id="input-a" type="number" min="0" step="0.1" required />
+            <label for="input-x">Height x (cm)</label>
+            <input id="input-x" type="number" min="0" step="0.1" required />
           </div>
           <div class="field">
-            <label for="input-b">Width b (cm)</label>
-            <input id="input-b" type="number" min="0" step="0.1" required />
+            <label for="input-y">Width y (cm)</label>
+            <input id="input-y" type="number" min="0" step="0.1" required />
           </div>
           <div class="field">
-            <label for="input-c">Height c (cm)</label>
-            <input id="input-c" type="number" min="0" step="0.1" required />
+            <label for="input-z">Length z (cm)</label>
+            <input id="input-z" type="number" min="0" step="0.1" required />
           </div>
         </form>
 
@@ -65,24 +65,24 @@ function setupApp(root: HTMLDivElement) {
     </main>
   `
 
-  const inputA = root.querySelector<HTMLInputElement>('#input-a')!
-  const inputB = root.querySelector<HTMLInputElement>('#input-b')!
-  const inputC = root.querySelector<HTMLInputElement>('#input-c')!
+  const inputX = root.querySelector<HTMLInputElement>('#input-x')!
+  const inputY = root.querySelector<HTMLInputElement>('#input-y')!
+  const inputZ = root.querySelector<HTMLInputElement>('#input-z')!
   const results = root.querySelector<HTMLDivElement>('#results')!
 
   const update = () => {
-    const a = parseNumber(inputA.value)
-    const b = parseNumber(inputB.value)
-    const c = parseNumber(inputC.value)
+    const x = parseNumber(inputX.value)
+    const y = parseNumber(inputY.value)
+    const z = parseNumber(inputZ.value)
 
-    if (a == null || b == null || c == null) {
+    if (x == null || y == null || z == null) {
       results.classList.add('results--empty')
       results.textContent = 'Enter valid positive dimensions above...'
       return
     }
 
-    const { sideShort, sideLong } = sides3(a, b, c)
-    const ribbonLength = ribbon(a, b, c)
+    const { sideShort, sideLong } = sides3(x, y, z)
+    const ribbonLength = ribbon(x, y, z)
 
     results.classList.remove('results--empty')
     results.innerHTML = `
@@ -95,7 +95,7 @@ function setupApp(root: HTMLDivElement) {
     `
   }
 
-  for (const el of [inputA, inputB, inputC]) {
+  for (const el of [inputX, inputY, inputZ]) {
     el.addEventListener('input', update)
   }
 }
