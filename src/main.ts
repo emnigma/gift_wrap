@@ -90,6 +90,8 @@ function setupApp(root: HTMLDivElement) {
       <section class="panel panel-3d">
         <h2>3D preview</h2>
         <div id="scene-container" class="scene-container"></div>
+        <h3>2D layout (top view)</h3>
+        <div id="layout-2d" class="layout-2d"></div>
       </section>
     </main>
   `
@@ -99,6 +101,7 @@ function setupApp(root: HTMLDivElement) {
     const inputZ = root.querySelector<HTMLInputElement>('#input-z')!
     const results = root.querySelector<HTMLDivElement>('#results')!
     const sceneContainer = root.querySelector<HTMLDivElement>('#scene-container')!
+    const layout2dContainer = root.querySelector<HTMLDivElement>('#layout-2d')!
 
     const autoOverlapCheckbox = root.querySelector<HTMLInputElement>('#auto-overlap')!
     const overlapSlider = root.querySelector<HTMLInputElement>('#overlap-slider')!
@@ -166,6 +169,98 @@ function setupApp(root: HTMLDivElement) {
         update()
     })
 
+    const render2DLayout = (
+        container: HTMLDivElement,
+        width: number,
+        depth: number,
+        sideX: number,
+        sideY: number
+    ) => {
+        container.innerHTML = ''
+
+        if (!width || !depth || !sideX || !sideY) {
+            return
+        }
+
+        const svgNS = 'http://www.w3.org/2000/svg'
+
+        const viewW = 320
+        const viewH = 220
+
+        const sheetAspect = sideX / sideY
+        let sheetDrawW: number
+        let sheetDrawH: number
+
+        if (sheetAspect > viewW / viewH) {
+            sheetDrawW = viewW * 0.9
+            sheetDrawH = sheetDrawW / sheetAspect
+        } else {
+            sheetDrawH = viewH * 0.9
+            sheetDrawW = sheetDrawH * sheetAspect
+        }
+
+        const scale = sheetDrawW / sideX
+
+        const boxDrawW = width * scale
+        const boxDrawH = depth * scale
+
+        const offsetX = (viewW - sheetDrawW) / 2
+        const offsetY = (viewH - sheetDrawH) / 2
+
+        const sheetX = offsetX
+        const sheetY = offsetY
+
+        // center box on sheet for now
+        const boxX = sheetX + (sheetDrawW - boxDrawW) / 2
+        const boxY = sheetY + (sheetDrawH - boxDrawH) / 2
+
+        const svg = document.createElementNS(svgNS, 'svg')
+        svg.setAttribute('width', '100%')
+        svg.setAttribute('viewBox', `0 0 ${viewW} ${viewH}`)
+
+        const sheetRect = document.createElementNS(svgNS, 'rect')
+        sheetRect.setAttribute('x', sheetX.toString())
+        sheetRect.setAttribute('y', sheetY.toString())
+        sheetRect.setAttribute('width', sheetDrawW.toString())
+        sheetRect.setAttribute('height', sheetDrawH.toString())
+        sheetRect.setAttribute('fill', '#f9fafb')
+        sheetRect.setAttribute('stroke', '#d1d5db')
+
+        const boxRect = document.createElementNS(svgNS, 'rect')
+        boxRect.setAttribute('x', boxX.toString())
+        boxRect.setAttribute('y', boxY.toString())
+        boxRect.setAttribute('width', boxDrawW.toString())
+        boxRect.setAttribute('height', boxDrawH.toString())
+        boxRect.setAttribute('fill', '#dbeafe')
+        boxRect.setAttribute('stroke', '#3b82f6')
+
+        svg.appendChild(sheetRect)
+        svg.appendChild(boxRect)
+
+        const leftMargin = (boxX - sheetX) / scale
+        const rightMargin = (sheetX + sheetDrawW - (boxX + boxDrawW)) / scale
+        const topMargin = (boxY - sheetY) / scale
+        const bottomMargin = (sheetY + sheetDrawH - (boxY + boxDrawH)) / scale
+
+        const addLabel = (value: number, x: number, y: number) => {
+            const t = document.createElementNS(svgNS, 'text')
+            t.textContent = `${formatNumber(value)} cm`
+            t.setAttribute('x', x.toString())
+            t.setAttribute('y', y.toString())
+            t.setAttribute('fill', '#374151')
+            t.setAttribute('font-size', '10')
+            t.setAttribute('text-anchor', 'middle')
+            svg.appendChild(t)
+        }
+
+        addLabel(leftMargin, sheetX + (boxX - sheetX) / 2, boxY + boxDrawH / 2)
+        addLabel(rightMargin, sheetX + sheetDrawW - (sheetX + sheetDrawW - (boxX + boxDrawW)) / 2, boxY + boxDrawH / 2)
+        addLabel(topMargin, boxX + boxDrawW / 2, sheetY + (boxY - sheetY) / 2)
+        addLabel(bottomMargin, boxX + boxDrawW / 2, sheetY + sheetDrawH - (sheetY + sheetDrawH - (boxY + boxDrawH)) / 2)
+
+        container.appendChild(svg)
+    }
+
     const update = () => {
         const width = parseNumber(inputX.value)
         const height = parseNumber(inputY.value)
@@ -175,6 +270,7 @@ function setupApp(root: HTMLDivElement) {
             results.classList.add('results--empty')
             results.textContent = 'Enter valid positive dimensions above...'
             overlapValueLabel.textContent = '—'
+            layout2dContainer.innerHTML = ''
             return
         }
 
@@ -223,6 +319,9 @@ function setupApp(root: HTMLDivElement) {
             sideShort: sideY,
             sideLong: sideX
         })
+
+        // Update 2D layout
+        render2DLayout(layout2dContainer, width, depth, sideX, sideY)
     }
 
     for (const el of [inputX, inputY, inputZ]) {
