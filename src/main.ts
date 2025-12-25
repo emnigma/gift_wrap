@@ -11,9 +11,9 @@ function sides3(width: number, height: number, depth: number, overlapFactor: num
     return {sideY: sideY, sideX: sideX}
 }
 
-function ribbon(width: number, height: number, depth: number): number {
+function ribbon(width: number, height: number, depth: number, bowMargin: number): number {
     const pack = 6 * height + 4 * width + 2 * depth
-    return pack + pack / 2
+    return pack + bowMargin
 }
 
 function parseNumber(value: string): number | null {
@@ -73,7 +73,14 @@ function setupApp(root: HTMLDivElement) {
 
             <section class="advanced-section">
               <h3>Ribbon</h3>
-              <p class="placeholder-text">Settings coming soon...</p>
+              <div class="field-checkbox">
+                <input type="checkbox" id="auto-margin" checked />
+                <label for="auto-margin">Calculate automatically</label>
+              </div>
+              <div class="field">
+                <label for="input-ribbon-margin">Free ribbon margin (cm)</label>
+                <input id="input-ribbon-margin" type="number" min="0" step="1" required />
+              </div>
             </section>
           </div>
         </details>
@@ -96,8 +103,14 @@ function setupApp(root: HTMLDivElement) {
     const overlapSlider = root.querySelector<HTMLInputElement>('#overlap-slider')!
     const overlapValueLabel = root.querySelector<HTMLSpanElement>('#overlap-value')!
 
+    const autoMarginCheckbox = root.querySelector<HTMLInputElement>('#auto-margin')!
+    const bowMarginField = root.querySelector<HTMLInputElement>('#input-ribbon-margin')!
+
     // Initialize 3D scene
     const scene3d = new Scene3D(sceneContainer)
+
+    // Initial state for ribbon margin
+    bowMarginField.disabled = autoMarginCheckbox.checked
 
     // Slider tooltip
     const sliderTooltip = document.createElement('div')
@@ -141,6 +154,16 @@ function setupApp(root: HTMLDivElement) {
         update()
     })
 
+    // Advanced settings: ribbon margin control
+    autoMarginCheckbox.addEventListener('change', () => {
+        bowMarginField.disabled = autoMarginCheckbox.checked
+        update()
+    })
+
+    bowMarginField.addEventListener('input', () => {
+        update()
+    })
+
     const update = () => {
         const width = parseNumber(inputX.value)
         const height = parseNumber(inputY.value)
@@ -162,12 +185,23 @@ function setupApp(root: HTMLDivElement) {
             overlapFactor = parseFloat(overlapSlider.value)
         }
 
+        // Compute bow margin
+        let bowMargin: number
+        if (autoMarginCheckbox.checked) {
+            // Auto: use default 1/3 of dimension sum
+            bowMargin = (width + height + depth) / 3
+            bowMarginField.value = formatNumber(bowMargin)
+        } else {
+            const parsed = parseNumber(bowMarginField.value)
+            bowMargin = parsed ?? 0
+        }
+
         // Compute hanging overlap in cm (example: factor * average dimension)
         const hangCm = (overlapFactor * 2 - 1) * height
         overlapValueLabel.textContent = `${formatNumber(hangCm)} cm`
 
         const {sideY, sideX} = sides3(width, height, depth, overlapFactor)
-        const ribbonLength = ribbon(width, height, depth)
+        const ribbonLength = ribbon(width, height, depth, bowMargin)
 
         results.classList.remove('results--empty')
         results.innerHTML = `
@@ -192,6 +226,9 @@ function setupApp(root: HTMLDivElement) {
     for (const el of [inputX, inputY, inputZ]) {
         el.addEventListener('input', update)
     }
+
+    // Initial update to set auto-calculated values
+    update()
 }
 
 const appRoot = document.querySelector<HTMLDivElement>('#app')
