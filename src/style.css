@@ -42,6 +42,11 @@ body {
     align-self: flex-start;
 }
 
+/* hide 3D/2D preview panel when inputs are not valid */
+.panel-3d--hidden {
+    display: none;
+}
+
 .panel {
     background: white;
     border-radius: 18px;
@@ -326,6 +331,24 @@ input[type='range']:disabled {
 
 .scene-container canvas:active {
     cursor: grabbing;
+}
+
+/* 2D layout panel styling */
+.layout-2d {
+    margin-top: 8px;
+    border-radius: 14px;
+    min-height: 220px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.layout-2d svg {
+    width: 100%;
+    height: auto;
+    display: block;
 }
 
 @media (max-width: 840px) {

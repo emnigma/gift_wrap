@@ -88,8 +88,8 @@ function setupApp(root: HTMLDivElement) {
       </section>
 
       <section class="panel panel-3d">
-        <h2>3D preview</h2>
-        <div id="scene-container" class="scene-container"></div>
+        <h3>3D preview</h3>
+        <div id="scene-container" class="scene-container" style="margin-bottom:0.5cm;"></div>
         <h3>2D layout (top view)</h3>
         <div id="layout-2d" class="layout-2d"></div>
       </section>
@@ -102,6 +102,7 @@ function setupApp(root: HTMLDivElement) {
     const results = root.querySelector<HTMLDivElement>('#results')!
     const sceneContainer = root.querySelector<HTMLDivElement>('#scene-container')!
     const layout2dContainer = root.querySelector<HTMLDivElement>('#layout-2d')!
+    const panel3d = root.querySelector<HTMLElement>('.panel-3d')!
 
     const autoOverlapCheckbox = root.querySelector<HTMLInputElement>('#auto-overlap')!
     const overlapSlider = root.querySelector<HTMLInputElement>('#overlap-slider')!
@@ -271,8 +272,12 @@ function setupApp(root: HTMLDivElement) {
             results.textContent = 'Enter valid positive dimensions above...'
             overlapValueLabel.textContent = '—'
             layout2dContainer.innerHTML = ''
+            panel3d.classList.add('panel-3d--hidden')
             return
         }
+
+        // show 3D/2D preview when all inputs are valid
+        panel3d.classList.remove('panel-3d--hidden')
 
         // Compute overlap factor
         let overlapFactor: number
