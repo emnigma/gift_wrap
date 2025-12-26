@@ -1,71 +1,60 @@
-# Gift Wrap Calculator
+<div align="center">
 
-A small web app that computes required gift wrap paper and ribbon based on custom formulas and shows a clean UI similar in spirit to https://gavepapir.vercel.app/.
+# 🎁 Gift Wrap Calculator
 
-Built with:
-- Vite
+**Never waste wrapping paper again!**
+
+Calculate the exact amount of gift wrap paper and ribbon you need for any box size.
+
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
+[Live Demo](#) • [Features](#features) • [Getting Started](#getting-started)
+
+</div>
+
+---
+
+## ✨ Features
+
+- 📏 **Precise Calculations** — Enter your box dimensions and get exact measurements
+- 🎨 **Clean Interface** — Simple, intuitive design that anyone can use
+- ⚡ **Instant Results** — Real-time calculations as you type
+- 📱 **Responsive Design** — Works perfectly on desktop, tablet, and mobile
+- 🌐 **No Installation Required** — Use it directly in your browser
+
+## 📸 Screenshots
+
+<!-- Screenshot placeholders -->
+<div align="center">
+
+<img src="./public/demo.png" alt="Main calculator interface" width="800">
+
+</div>
+
+## 🚀 Getting Started
+
+Simply enter the dimensions of your gift box:
+
+1. **Length** — The longest side of your box (cm)
+2. **Width** — The middle dimension (cm)
+3. **Height** — The shortest side (cm)
+
+The calculator will instantly show you:
+- 📄 **Wrapping paper size** needed
+- 🎀 **Ribbon length** required
+
+## 🛠️ Built With
+
 - TypeScript
-- Vanilla DOM + CSS (no framework)
+- Modern web technologies
+- Love for perfectly wrapped gifts ❤️
 
-## Formulas
+## 📝 License
 
-Dimensions:
-- `a` — length of the box (cm)
-- `b` — width of the box (cm)
-- `c` — height of the box (cm)
+MIT License - feel free to use this project for any purpose.
 
-### Wrap paper sides
+---
 
-```py
-def sides3(a, b, c):
-    return (1.5*a + c), (2*a + b*9/4)
-```
-
-Translated to TypeScript:
-
-```ts
-function sides3(a: number, b: number, c: number): { sideShort: number; sideLong: number } {
-  const sideShort = 1.5 * a + c
-  const sideLong = 2 * a + (b * 9) / 4
-  return { sideShort, sideLong }
-}
-```
-
-### Ribbon length (initial version)
-
-```py
-def ribbon(a, b, c):
-    pack = (6*a + 4*b + 2*c)
-    return pack + pack/2
-```
-
-TypeScript:
-
-```ts
-function ribbon(a: number, b: number, c: number): number {
-  const pack = 6 * a + 4 * b + 2 * c
-  return pack + pack / 2
-}
-```
-
-## UI behaviour
-
-- User enters `a`, `b`, `c` in centimetres.
-- App shows:
-  - Wrap paper size: `sideShort × sideLong` (cm).
-  - Ribbon length: `ribbon(a, b, c)` (cm).
-
-## 3D preview (future)
-
-The right-hand panel in the UI reserves space for a future 3D preview:
-- Likely implementation: Three.js (or react-three-fiber if React is introduced later).
-- The same `a`, `b`, `c` values will drive a 3D box with overlayed wrap paper lines and ribbon path.
-
-## Development
-
-```bash
-npm install
-npm run dev
-```
-
-Then open the printed local URL in a browser.
+<div align="center">
+Made with 💝 for gift wrappers everywhere
+</div>
